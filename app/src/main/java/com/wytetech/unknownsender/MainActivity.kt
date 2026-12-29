@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.*
 import androidx.core.view.WindowCompat
@@ -35,7 +36,11 @@ class Store(context: Context) {
     fun grade(n: Int) = grades.getOrNull(n)?.takeIf { it != '-' }
     fun setGrade(n: Int, g: Char) { grades = StringBuilder(grades.padEnd(n + 1, '-')).also { it.setCharAt(n, g) }.toString() }
     var gyro by mutableStateOf(p.getBoolean("gyro", false))
-    fun save() = p.edit().putBoolean("gyro", gyro).putString("grades", grades).putInt("coins", coins).putBoolean("sound", sound).putInt("speed", speed)
+    var rifle by mutableStateOf(p.getInt("rifle", 0))
+    // No billing yet: only a debug build can switch this on, to preview the premium rifles.
+    var premium by mutableStateOf(false)
+    val equipped get() = rifles.getOrNull(rifle)?.takeIf { it.free || premium } ?: rifles[0]
+    fun save() = p.edit().putInt("rifle", rifle).putBoolean("gyro", gyro).putString("grades", grades).putInt("coins", coins).putBoolean("sound", sound).putInt("speed", speed)
         .putInt("reached", reached).putStringSet("owned", owned).apply()
 }
 
@@ -102,6 +107,24 @@ fun App(s: Store) {
             }
             "shop" -> Page("Shop") {
                 Text("Coins: ${s.coins}", color = Color.White)
+                Text("RIFLES", color = Color(0xFFFFB45C), fontFamily = FontFamily.Monospace)
+                val debug = LocalContext.current.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+                if (debug) Btn("Test build: preview premium " + if (s.premium) "on" else "off") { s.premium = !s.premium }
+                rifles.withIndex().chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (i, gun) ->
+                            val open = gun.free || s.premium
+                            val on = s.equipped === gun
+                            Column(Modifier.weight(1f).background(Color.White, RoundedCornerShape(8.dp))
+                                .border(3.dp, if (on) gun.dot else Color(0xFF3A4A6B), RoundedCornerShape(8.dp))
+                                .clickable(enabled = open) { s.rifle = i; s.save() }.padding(8.dp)) {
+                                Image(painterResource(gun.res), gun.name, Modifier.fillMaxWidth().height(70.dp))
+                                Text(gun.name + if (on) " · equipped" else if (open) "" else " · Premium 🔒", color = Color.Black, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+                Text("UPGRADES", color = Color(0xFFFFB45C), fontFamily = FontFamily.Monospace)
                 listOf(
                     Triple("mag", "5-round magazine", 40), Triple("scope", "6x scope", 60), Triple("calm", "Steady grip: half sway", 80),
                     Triple("quick", "Quick-mag: faster reload", 120), Triple("lungs", "Lung training: 9s breath", 150),

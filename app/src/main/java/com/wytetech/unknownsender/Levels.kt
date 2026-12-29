@@ -9,8 +9,7 @@ class Spot(val x: Float, val y: Float, val h: Float, val type: Char)
 class Scene(val title: String, val art: Int, val spots: List<Spot>)
 class Who(val res: Int, val activity: String, val aimY: Float = .5f)
 class Actor(val who: Who, val spot: Spot)
-class Story(val message: String, val clue: String, val guilty: Boolean,
-    val prop: Int, val tier: Int)
+class Story(val message: String, val clue: String, val guilty: Boolean)
 
 // props 0-4 match guiltyClues, 5-9 match cleanClues
 private val storyProps = listOf(9, 9, 6, 6, 5, 5, 9, 8, 1, 6, 5, 1, 8, 0, 7, 0, 4)
@@ -20,7 +19,8 @@ fun covered(level: Level, t: Long) = (level.tier == 1 || level.tier == 3) &&
     level.actors.firstOrNull()?.spot?.type.let { it == 'w' || it == 's' } && t % 6000 >= 4000
 class Level(val title: String, val art: Int, val actors: List<Actor>, val target: Offset, val radius: Float,
     val activity: String, val wind: Float, val range: Int, val limit: Int, val tint: Long,
-    val message: String, val clue: String, val guilty: Boolean)
+    val message: String, val clue: String, val guilty: Boolean,
+    val prop: Int, val tier: Int)
 
 private val scenes = listOf(
     Scene("Night market", R.drawable.loc_market, listOf(Spot(985f, 870f, 215f, 'w'), Spot(900f, 700f, 130f, 'w'), Spot(1100f, 800f, 170f, 'w'))),

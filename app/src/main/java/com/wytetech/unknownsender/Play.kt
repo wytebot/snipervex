@@ -244,16 +244,12 @@ fun Play(s: Store, number: Int, level: Level, onLeave: () -> Unit, onEnd: (Boole
                 rotate(age * 1.4f, at) { drawRect(Color(0xFFD9A441), at - Offset(14f, 5f), Size(28f, 10f)) }
             }
             drawCircle(Brush.radialGradient(.65f to Color.Transparent, 1f to Color(0xCC000000), center = c, radius = r), r, c)
-            drawCircle(Color(0x44BFD8FF), r * .98f, c, style = Stroke(3f))
-            drawCircle(Color(0xFF08090C), r * 1.06f, c, style = Stroke(r * .14f))
-            for (d in listOf(-1f, 1f)) {
-                drawLine(Color.Black, c + Offset(d * r, 0f), c + Offset(d * r / 2, 0f), 8f)
-                drawLine(Color.Black, c + Offset(0f, d * r), c + Offset(0f, d * r / 2), 8f)
-            }
-            drawLine(Color.Black, c - Offset(r / 2, 0f), c + Offset(r / 2, 0f), 2f)
-            drawLine(Color.Black, c - Offset(0f, r / 2), c + Offset(0f, r / 2), 2f)
-            drawCircle(Color.Red, 4f, c)
             val dot = MIL * zoomNow * k
+            val rifle = s.equipped
+            drawCircle(rifle.accent.copy(alpha = .07f), r, c) // lens coating
+            drawCircle(rifle.accent, r * .98f, c, style = Stroke(5f))
+            drawCircle(lerp(Color.Black, rifle.accent, .25f), r * 1.06f, c, style = Stroke(r * .14f))
+            reticle(rifle, c, r)
             if ("computer" in s.owned) drawCircle(Color(0xFF4CFF8A), 10f, c + Offset(drift * dot, drop * dot), style = Stroke(3f))
             for (n in 1..5) {
                 drawCircle(Color.Black, 5f, c + Offset(0f, n * dot))
