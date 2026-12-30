@@ -4,9 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
-    namespace = "com.wytetech.unknownsender"
+    namespace = "com.wytetech.snipervex"
     compileSdk = 36
-    defaultConfig { applicationId = "com.wytetech.unknownsender"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "0.1" }
+    defaultConfig { applicationId = "com.wytetech.snipervex"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "0.1" }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
