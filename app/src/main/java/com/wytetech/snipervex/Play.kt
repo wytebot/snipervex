@@ -324,7 +324,8 @@ fun Play(s: Store, number: Int, level: Level, onLeave: () -> Unit, onEnd: (Boole
 
 private fun Modifier.hud() = background(Color(0xB30C1424), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp)
 
-/** A short synthesized rifle shot: a noise crack over a low thump, both fading out. */
+private const val t2pi = 6.2831855f
+
 private fun sound(seconds: Float, wave: (Float) -> Float): AudioTrack {
     val rate = 22050
     val data = ShortArray((rate * seconds).toInt()) { (wave(it / rate.toFloat()).coerceIn(-1f, 1f) * 24000).toInt().toShort() }
